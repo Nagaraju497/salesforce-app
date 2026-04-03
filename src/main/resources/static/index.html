@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Salesforce Validation Rules</title>
+</head>
+<body>
+
+    <h2>Salesforce Integration</h2>
+
+    <!-- Login -->
+    <button onclick="login()">Login to Salesforce</button>
+
+    <br><br>
+
+    <!-- Fetch Rules -->
+    <button onclick="getRules()">Get Validation Rules</button>
+
+    <ul id="rulesList"></ul>
+
+    <script>
+        function login() {
+            window.open("http://localhost:8080/login", "_blank");
+        }
+
+        function getRules() {
+            fetch("http://localhost:8080/rules")
+                .then(res => res.json())
+                .then(data => {
+                    let list = document.getElementById("rulesList");
+                    list.innerHTML = "";
+
+                    data.records.forEach(rule => {
+                        let li = document.createElement("li");
+
+                        li.innerHTML = `
+                            ${rule.ValidationName} - ${rule.Active}
+                            <button onclick="toggle('${rule.Id}', ${!rule.Active})">
+                                Toggle
+                            </button>
+                        `;
+
+                        list.appendChild(li);
+                    });
+                });
+        }
+
+        function toggle(id, status) {
+            fetch(`http://localhost:8080/toggle/${id}/${status}`)
+                .then(() => {
+                    alert("Updated!");
+                    getRules();
+                });
+        }
+    </script>
+
+</body>
+</html>
